@@ -2,9 +2,15 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { findThemePreset, THEME_PRESETS } from '@/lib/themePresets';
+import { LOADING_GADGETS, type LoadingGadgetId, type LoadingGadgetMode } from '@/lib/animationSettings';
 
 interface ThemeSettings {
   themePreset: string;
+  siteAnimationsEnabled: boolean;
+  authAnimationsEnabled: boolean;
+  loadingAnimationsEnabled: boolean;
+  loadingGadgetMode: LoadingGadgetMode;
+  loadingGadget: LoadingGadgetId;
   primaryColor: string;
   secondaryColor: string;
   accentColor: string;
@@ -67,6 +73,11 @@ interface ThemeSettings {
 
 const defaultTheme: ThemeSettings = {
   themePreset: 'aurora',
+  siteAnimationsEnabled: true,
+  authAnimationsEnabled: true,
+  loadingAnimationsEnabled: true,
+  loadingGadgetMode: 'all',
+  loadingGadget: 'laptop',
   primaryColor: '#3b82f6',
   secondaryColor: '#8b5cf6',
   accentColor: '#10b981',
@@ -165,6 +176,13 @@ export default function ThemeCustomizationPage() {
         const data = await res.json();
         const loadedTheme: ThemeSettings = {
           themePreset: data.themePreset || '',
+          siteAnimationsEnabled: data.siteAnimationsEnabled ?? true,
+          authAnimationsEnabled: data.authAnimationsEnabled ?? true,
+          loadingAnimationsEnabled: data.loadingAnimationsEnabled ?? true,
+          loadingGadgetMode: data.loadingGadgetMode === 'single' ? 'single' : 'all',
+          loadingGadget: LOADING_GADGETS.some(({ id }) => id === data.loadingGadget)
+            ? data.loadingGadget
+            : defaultTheme.loadingGadget,
           primaryColor: data.primaryColor || defaultTheme.primaryColor,
           secondaryColor: data.secondaryColor || defaultTheme.secondaryColor,
           accentColor: data.accentColor || defaultTheme.accentColor,
@@ -296,6 +314,7 @@ export default function ThemeCustomizationPage() {
 
   const tabs = [
     { id: 'presets', label: '✨ Theme Presets' },
+    { id: 'motion', label: '⚡ Motion & Loading' },
     { id: 'colors', label: '🎨 Colors' },
     { id: 'layout', label: '📐 Layout' },
     { id: 'hero', label: '🖼️ Hero' },
@@ -799,6 +818,102 @@ export default function ThemeCustomizationPage() {
                       </div>
                     </div>
                   )}
+                </div>
+              )}
+
+              {activeTab === 'motion' && (
+                <div className="space-y-6">
+                  <div>
+                    <h2 className="text-2xl font-bold text-gray-900">⚡ Motion & Loading</h2>
+                    <p className="mt-1 text-sm text-gray-600">
+                      Control motion across the site, auth-page transitions, and the animated tech loader.
+                    </p>
+                  </div>
+
+                  <div className="grid gap-3">
+                    {([
+                      {
+                        key: 'siteAnimationsEnabled',
+                        title: 'Enable site animations',
+                        description: 'Master switch for animations and transitions across the website.',
+                      },
+                      {
+                        key: 'authAnimationsEnabled',
+                        title: 'Animate login and registration',
+                        description: 'Show theme-matched entrance animations on sign-in and sign-up pages.',
+                      },
+                      {
+                        key: 'loadingAnimationsEnabled',
+                        title: 'Animate loading gadgets',
+                        description: 'When off, keep a simple static loading message instead.',
+                      },
+                    ] as const).map(({ key, title, description }) => (
+                      <label key={key} className="flex cursor-pointer items-start gap-3 rounded-xl border border-gray-200 p-4">
+                        <input
+                          type="checkbox"
+                          checked={theme[key]}
+                          onChange={(event) => updateTheme({ [key]: event.target.checked })}
+                          className="mt-1 h-5 w-5 accent-indigo-600"
+                        />
+                        <span>
+                          <span className="block font-semibold text-gray-900">{title}</span>
+                          <span className="mt-1 block text-sm text-gray-600">{description}</span>
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+
+                  <div className="grid gap-4 rounded-xl border border-gray-200 bg-gray-50 p-4 sm:grid-cols-2">
+                    <div>
+                      <label htmlFor="loadingGadgetMode" className="mb-1 block text-sm font-semibold text-gray-900">
+                        Loader gadgets
+                      </label>
+                      <select
+                        id="loadingGadgetMode"
+                        value={theme.loadingGadgetMode}
+                        onChange={(event) => updateTheme({
+                          loadingGadgetMode: event.target.value === 'single' ? 'single' : 'all',
+                        })}
+                        className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2"
+                      >
+                        <option value="all">Show all tech gadgets</option>
+                        <option value="single">Show one gadget only</option>
+                      </select>
+                    </div>
+                    {theme.loadingGadgetMode === 'single' && (
+                      <div>
+                        <label htmlFor="loadingGadget" className="mb-1 block text-sm font-semibold text-gray-900">
+                          Choose gadget
+                        </label>
+                        <select
+                          id="loadingGadget"
+                          value={theme.loadingGadget}
+                          onChange={(event) => {
+                            const gadget = LOADING_GADGETS.find(({ id }) => id === event.target.value);
+                            if (gadget) updateTheme({ loadingGadget: gadget.id });
+                          }}
+                          className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2"
+                        >
+                          {LOADING_GADGETS.map(({ id, label, icon }) => (
+                            <option key={id} value={id}>{icon} {label}</option>
+                          ))}
+                        </select>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className={`motion-loader-preview rounded-xl border border-gray-200 p-5 text-center ${theme.loadingAnimationsEnabled && theme.siteAnimationsEnabled ? '' : 'motion-loader-preview-static'}`}>
+                    <p className="mb-3 text-sm font-semibold text-gray-700">Loader preview</p>
+                    <div className="tech-loader-gadgets">
+                      {(theme.loadingGadgetMode === 'single'
+                        ? LOADING_GADGETS.filter(({ id }) => id === theme.loadingGadget)
+                        : LOADING_GADGETS
+                      ).map(({ id, label, icon }) => (
+                        <span key={id} className="tech-loader-gadget" data-gadget={id} title={label}>{icon}</span>
+                      ))}
+                    </div>
+                    <p className="mt-3 text-sm text-gray-600">Loading your store...</p>
+                  </div>
                 </div>
               )}
 

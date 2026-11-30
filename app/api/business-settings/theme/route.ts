@@ -5,6 +5,7 @@ import dbConnect from '@/lib/mongodb';
 import BusinessSettings from '@/models/BusinessSettings';
 import { createNotificationAndPush } from '@/lib/notifications';
 import { THEME_PRESETS } from '@/lib/themePresets';
+import { LOADING_GADGETS } from '@/lib/animationSettings';
 
 function toBoolean(value: any): boolean {
   if (typeof value === 'boolean') return value;
@@ -27,6 +28,24 @@ export async function PUT(request: NextRequest) {
     if (body.themePreset && body.themePreset !== 'custom' && !selectedPreset) {
       return NextResponse.json({ error: 'Invalid theme preset' }, { status: 400 });
     }
+    for (const field of [
+      'siteAnimationsEnabled',
+      'authAnimationsEnabled',
+      'loadingAnimationsEnabled',
+    ] as const) {
+      if (body[field] !== undefined && typeof body[field] !== 'boolean') {
+        return NextResponse.json({ error: `Invalid ${field} value` }, { status: 400 });
+      }
+    }
+    if (body.loadingGadgetMode !== undefined && !['all', 'single'].includes(body.loadingGadgetMode)) {
+      return NextResponse.json({ error: 'Invalid loading gadget mode' }, { status: 400 });
+    }
+    if (
+      body.loadingGadget !== undefined &&
+      !LOADING_GADGETS.some(({ id }) => id === body.loadingGadget)
+    ) {
+      return NextResponse.json({ error: 'Invalid loading gadget' }, { status: 400 });
+    }
 
     let settings = await BusinessSettings.findOne();
 
@@ -37,6 +56,11 @@ export async function PUT(request: NextRequest) {
     // Save current settings to history before updating
     const currentThemeSettings = {
       themePreset: settings.themePreset,
+      siteAnimationsEnabled: settings.siteAnimationsEnabled,
+      authAnimationsEnabled: settings.authAnimationsEnabled,
+      loadingAnimationsEnabled: settings.loadingAnimationsEnabled,
+      loadingGadgetMode: settings.loadingGadgetMode,
+      loadingGadget: settings.loadingGadget,
       primaryColor: settings.primaryColor,
       secondaryColor: settings.secondaryColor,
       accentColor: settings.accentColor,
@@ -114,6 +138,17 @@ export async function PUT(request: NextRequest) {
 
     // Update theme settings explicitly to ensure booleans are saved
     if (body.themePreset !== undefined) settings.themePreset = selectedPreset?.id || 'custom';
+    if (body.siteAnimationsEnabled !== undefined) {
+      settings.siteAnimationsEnabled = toBoolean(body.siteAnimationsEnabled);
+    }
+    if (body.authAnimationsEnabled !== undefined) {
+      settings.authAnimationsEnabled = toBoolean(body.authAnimationsEnabled);
+    }
+    if (body.loadingAnimationsEnabled !== undefined) {
+      settings.loadingAnimationsEnabled = toBoolean(body.loadingAnimationsEnabled);
+    }
+    if (body.loadingGadgetMode !== undefined) settings.loadingGadgetMode = body.loadingGadgetMode;
+    if (body.loadingGadget !== undefined) settings.loadingGadget = body.loadingGadget;
     settings.primaryColor = body.primaryColor;
     settings.secondaryColor = body.secondaryColor;
     settings.accentColor = body.accentColor;

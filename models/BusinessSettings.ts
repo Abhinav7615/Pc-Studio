@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { LOADING_GADGETS } from '@/lib/animationSettings';
 
 const BusinessSettingsSchema = new mongoose.Schema({
   websiteName: { type: String, default: 'Refurbished PC Studio' },
@@ -53,6 +54,15 @@ const BusinessSettingsSchema = new mongoose.Schema({
     type: String,
     enum: ['custom', 'aurora', 'midnight', 'forest', 'terracotta', 'graphite'],
     default: 'aurora',
+  },
+  siteAnimationsEnabled: { type: Boolean, default: true },
+  authAnimationsEnabled: { type: Boolean, default: true },
+  loadingAnimationsEnabled: { type: Boolean, default: true },
+  loadingGadgetMode: { type: String, enum: ['all', 'single'], default: 'all' },
+  loadingGadget: {
+    type: String,
+    enum: LOADING_GADGETS.map(({ id }) => id),
+    default: 'laptop',
   },
   primaryColor: { type: String, default: '#3b82f6' },
   secondaryColor: { type: String, default: '#8b5cf6' },

@@ -2,9 +2,15 @@
 
 import { useEffect } from 'react';
 import { findThemePreset } from '@/lib/themePresets';
+import { LOADING_GADGETS } from '@/lib/animationSettings';
 
 interface ThemeSettings {
   themePreset?: string;
+  siteAnimationsEnabled?: boolean;
+  authAnimationsEnabled?: boolean;
+  loadingAnimationsEnabled?: boolean;
+  loadingGadgetMode?: string;
+  loadingGadget?: string;
   primaryColor?: string;
   secondaryColor?: string;
   accentColor?: string;
@@ -61,6 +67,13 @@ export default function ThemeProvider({ children }: { children: React.ReactNode 
           const preset = findThemePreset(settings);
           if (preset) root.setAttribute('data-theme-design', preset.design);
           else root.removeAttribute('data-theme-design');
+          root.dataset.siteAnimations = String(settings.siteAnimationsEnabled !== false);
+          root.dataset.authAnimations = String(settings.authAnimationsEnabled !== false);
+          root.dataset.loadingAnimations = String(settings.loadingAnimationsEnabled !== false);
+          root.dataset.loadingGadgetMode = settings.loadingGadgetMode === 'single' ? 'single' : 'all';
+          root.dataset.loadingGadget = LOADING_GADGETS.some(({ id }) => id === settings.loadingGadget)
+            ? settings.loadingGadget || 'laptop'
+            : 'laptop';
           
           if (settings.primaryColor) root.style.setProperty('--primary-color', settings.primaryColor);
           if (settings.secondaryColor) root.style.setProperty('--secondary-color', settings.secondaryColor);

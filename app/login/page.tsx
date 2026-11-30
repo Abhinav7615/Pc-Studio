@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { signIn } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import TechLoading from '@/components/TechLoading';
 // import { auth, getRecaptchaVerifier } from '@/lib/firebaseClient';
 // import { signInWithPhoneNumber } from 'firebase/auth';
 
@@ -202,43 +203,52 @@ export default function Login() {
         ? mobileDigits.slice(-10)
         : normalizedIdentifier;
 
-    const result = await signIn('credentials', {
-      identifier: identifierToSend,
-      password,
-      redirect: false,
-    });
+    try {
+      const result = await signIn('credentials', {
+        identifier: identifierToSend,
+        password,
+        redirect: false,
+      });
 
-    if (result?.error) {
-      const errorMessage = result.error || 'Invalid credentials';
-      if (isAdminMode) {
-        setAdminError(errorMessage);
-      } else {
-        setError(errorMessage);
-      }
-      setLoading(false);
-      return;
-    }
-
-    if (result?.ok) {
-      if (isAdminMode || isStaffMode) {
-        const sessionRes = await fetch('/api/auth/session');
-        const session = await sessionRes.json();
-
-        if (session?.user?.role === 'admin' || session?.user?.role === 'staff') {
-          router.push('/admin');
+      if (result?.error) {
+        const errorMessage = result.error || 'Invalid credentials';
+        if (isAdminMode) {
+          setAdminError(errorMessage);
         } else {
-          setAdminError('You do not have admin/staff access');
-          setLoading(false);
+          setError(errorMessage);
         }
-      } else {
-        router.push('/');
+        return;
       }
+
+      if (result?.ok) {
+        if (isAdminMode || isStaffMode) {
+          const sessionRes = await fetch('/api/auth/session');
+          const session = await sessionRes.json();
+
+          if (session?.user?.role === 'admin' || session?.user?.role === 'staff') {
+            router.push('/admin');
+          } else {
+            setAdminError('You do not have admin/staff access');
+          }
+        } else {
+          router.push('/');
+        }
+        return;
+      }
+      if (isAdminMode || isStaffMode) setAdminError('Login failed. Please try again.');
+      else setError('Login failed. Please try again.');
+    } catch (loginError) {
+      console.error('Login failed:', loginError);
+      if (isAdminMode || isStaffMode) setAdminError('Login failed. Please try again.');
+      else setError('Login failed. Please try again.');
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100">
-      <div className="bg-white p-8 rounded-lg shadow-md w-full max-w-md">
+    <div className="auth-page min-h-screen flex items-center justify-center bg-gray-100">
+      <div className="auth-card bg-white p-8 rounded-lg shadow-md w-full max-w-md">
         <h2 className="text-3xl font-bold mb-6 text-center text-blue-600">
           Login
         </h2>
@@ -323,6 +333,7 @@ export default function Login() {
           </Link>
         </div>
       </div>
+      {loading && <TechLoading compact message="Signing you in..." />}
     </div>
   );
 }

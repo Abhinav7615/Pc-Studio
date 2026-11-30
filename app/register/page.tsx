@@ -3,6 +3,7 @@
 import { ChangeEvent, FormEvent, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
+import TechLoading from '@/components/TechLoading';
 
 export default function Register() {
   const router = useRouter();
@@ -32,6 +33,7 @@ export default function Register() {
   const [isVerifyingOtp, setIsVerifyingOtp] = useState(false);
   const [isRegistering, setIsRegistering] = useState(false);
   const [registrationComplete, setRegistrationComplete] = useState(false);
+  const isLoading = isSendingOtp || isVerifyingOtp || isRegistering;
 
   const isValidEmail = (email: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
@@ -161,8 +163,8 @@ export default function Register() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100">
-      <div className="bg-white p-8 rounded-lg shadow-md w-full max-w-md">
+    <div className="auth-page min-h-screen flex items-center justify-center bg-gray-100">
+      <div className="auth-card bg-white p-8 rounded-lg shadow-md w-full max-w-md">
         <div id="recaptcha-container" className="hidden" />
         <h2 className="text-2xl font-bold mb-6 text-center text-red-600">Register</h2>
         {error && <p className="text-red-600 mb-4 text-sm">{error}</p>}
@@ -367,6 +369,7 @@ export default function Register() {
           </>
         )}
       </div>
+      {isLoading && <TechLoading compact message="Completing your request..." />}
     </div>
   );
 }
