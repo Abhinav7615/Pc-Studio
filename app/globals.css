@@ -503,6 +503,10 @@ html[data-theme-design="minimal"] :is(.bg-white, .bg-gray-50, .bg-slate-50) {
   transform-origin: center;
 }
 
+html:not([data-site-animations="false"]):not([data-auth-animations="false"]) .auth-card {
+  animation: auth-rise-in 650ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
 html[data-theme-design="rounded"][data-site-animations="true"][data-auth-animations="true"] .auth-card {
   animation: auth-rise-in 650ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
