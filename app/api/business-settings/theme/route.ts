@@ -4,6 +4,7 @@ import { authOptions } from '@/auth';
 import dbConnect from '@/lib/mongodb';
 import BusinessSettings from '@/models/BusinessSettings';
 import { createNotificationAndPush } from '@/lib/notifications';
+import { THEME_PRESETS } from '@/lib/themePresets';
 
 function toBoolean(value: any): boolean {
   if (typeof value === 'boolean') return value;
@@ -22,6 +23,10 @@ export async function PUT(request: NextRequest) {
     await dbConnect();
 
     const body = await request.json();
+    const selectedPreset = THEME_PRESETS.find((preset) => preset.id === body.themePreset);
+    if (body.themePreset && body.themePreset !== 'custom' && !selectedPreset) {
+      return NextResponse.json({ error: 'Invalid theme preset' }, { status: 400 });
+    }
 
     let settings = await BusinessSettings.findOne();
 
@@ -31,6 +36,7 @@ export async function PUT(request: NextRequest) {
 
     // Save current settings to history before updating
     const currentThemeSettings = {
+      themePreset: settings.themePreset,
       primaryColor: settings.primaryColor,
       secondaryColor: settings.secondaryColor,
       accentColor: settings.accentColor,
@@ -40,6 +46,7 @@ export async function PUT(request: NextRequest) {
       websiteNameColor: settings.websiteNameColor,
       headerBgColor: settings.headerBgColor,
       footerBgColor: settings.footerBgColor,
+      footerTextColor: settings.footerTextColor,
       cardColor: settings.cardColor,
       cardBorderColor: settings.cardBorderColor,
       buttonPrimaryBg: settings.buttonPrimaryBg,
@@ -106,6 +113,7 @@ export async function PUT(request: NextRequest) {
     settings.customizationHistory = history;
 
     // Update theme settings explicitly to ensure booleans are saved
+    if (body.themePreset !== undefined) settings.themePreset = selectedPreset?.id || 'custom';
     settings.primaryColor = body.primaryColor;
     settings.secondaryColor = body.secondaryColor;
     settings.accentColor = body.accentColor;
@@ -115,6 +123,7 @@ export async function PUT(request: NextRequest) {
     settings.websiteNameColor = body.websiteNameColor;
     settings.headerBgColor = body.headerBgColor;
     settings.footerBgColor = body.footerBgColor;
+    if (body.footerTextColor !== undefined) settings.footerTextColor = body.footerTextColor;
     settings.cardColor = body.cardColor;
     settings.cardBorderColor = body.cardBorderColor;
     settings.buttonPrimaryBg = body.buttonPrimaryBg;

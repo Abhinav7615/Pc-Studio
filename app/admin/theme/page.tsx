@@ -1,8 +1,10 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { findThemePreset, THEME_PRESETS } from '@/lib/themePresets';
 
 interface ThemeSettings {
+  themePreset: string;
   primaryColor: string;
   secondaryColor: string;
   accentColor: string;
@@ -12,6 +14,7 @@ interface ThemeSettings {
   websiteNameColor: string;
   headerBgColor: string;
   footerBgColor: string;
+  footerTextColor: string;
   cardColor: string;
   cardBorderColor: string;
   buttonPrimaryBg: string;
@@ -63,6 +66,7 @@ interface ThemeSettings {
 }
 
 const defaultTheme: ThemeSettings = {
+  themePreset: 'aurora',
   primaryColor: '#3b82f6',
   secondaryColor: '#8b5cf6',
   accentColor: '#10b981',
@@ -72,6 +76,7 @@ const defaultTheme: ThemeSettings = {
   websiteNameColor: '#3b82f6',
   headerBgColor: '#ffffff',
   footerBgColor: '#1e293b',
+  footerTextColor: '#f1f5f9',
   cardColor: '#ffffff',
   cardBorderColor: '#e2e8f0',
   buttonPrimaryBg: '#3b82f6',
@@ -149,7 +154,7 @@ export default function ThemeCustomizationPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
-  const [activeTab, setActiveTab] = useState('colors');
+  const [activeTab, setActiveTab] = useState('presets');
   const [history, setHistory] = useState<{ timestamp: Date; settings: ThemeSettings }[]>([]);
 
   const fetchSettings = useCallback(async () => {
@@ -159,6 +164,7 @@ export default function ThemeCustomizationPage() {
       if (res.ok) {
         const data = await res.json();
         const loadedTheme: ThemeSettings = {
+          themePreset: data.themePreset || '',
           primaryColor: data.primaryColor || defaultTheme.primaryColor,
           secondaryColor: data.secondaryColor || defaultTheme.secondaryColor,
           accentColor: data.accentColor || defaultTheme.accentColor,
@@ -168,6 +174,7 @@ export default function ThemeCustomizationPage() {
           websiteNameColor: data.websiteNameColor || defaultTheme.websiteNameColor,
           headerBgColor: data.headerBgColor || data.headerColor || defaultTheme.headerBgColor,
           footerBgColor: data.footerBgColor || defaultTheme.footerBgColor,
+          footerTextColor: data.footerTextColor || defaultTheme.footerTextColor,
           cardColor: data.cardColor || defaultTheme.cardColor,
           cardBorderColor: data.cardBorderColor || defaultTheme.cardBorderColor,
           buttonPrimaryBg: data.buttonPrimaryBg || data.buttonPrimaryColor || defaultTheme.buttonPrimaryBg,
@@ -217,6 +224,7 @@ export default function ThemeCustomizationPage() {
           cardRadius: data.cardRadius || defaultTheme.cardRadius,
           containerMaxWidth: data.containerMaxWidth || defaultTheme.containerMaxWidth,
         };
+        loadedTheme.themePreset = findThemePreset(loadedTheme)?.id || 'custom';
         setTheme(loadedTheme);
         
         if (data.customizationHistory && Array.isArray(data.customizationHistory)) {
@@ -260,6 +268,7 @@ export default function ThemeCustomizationPage() {
 
       if (res.ok) {
         setSuccess('Theme saved successfully!');
+        window.dispatchEvent(new Event('site-theme-updated'));
         await fetchSettings();
         setTimeout(() => setSuccess(''), 3000);
       } else {
@@ -281,11 +290,12 @@ export default function ThemeCustomizationPage() {
 
   const restoreFromHistory = (historyItem: { timestamp: Date; settings: ThemeSettings }) => {
     if (confirm('Restore this customization?')) {
-      setTheme(historyItem.settings);
+      setTheme({ ...defaultTheme, ...historyItem.settings });
     }
   };
 
   const tabs = [
+    { id: 'presets', label: '✨ Theme Presets' },
     { id: 'colors', label: '🎨 Colors' },
     { id: 'layout', label: '📐 Layout' },
     { id: 'hero', label: '🖼️ Hero' },
@@ -386,6 +396,84 @@ export default function ThemeCustomizationPage() {
           {/* Main Content */}
           <div className="lg:col-span-3">
             <div className="bg-white rounded-xl shadow-lg p-6">
+              {/* Colors Tab */}
+              {activeTab === 'presets' && (
+                <div className="space-y-5">
+                  <div>
+                    <h2 className="text-2xl font-bold text-gray-900">✨ Storefront designs</h2>
+                    <p className="mt-1 text-sm text-gray-600">
+                      Pick a complete color palette and visual style. You can fine-tune it in the other tabs before saving.
+                    </p>
+                  </div>
+                  {!THEME_PRESETS.some((preset) => preset.id === theme.themePreset) && (
+                    <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+                      Your current storefront uses a custom theme. Its colors stay unchanged until you choose a preset.
+                    </p>
+                  )}
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    {THEME_PRESETS.map((preset) => {
+                      const selected = theme.themePreset === preset.id;
+                      return (
+                        <button
+                          key={preset.id}
+                          type="button"
+                          aria-pressed={selected}
+                          onClick={() => updateTheme({ ...preset.settings, themePreset: preset.id })}
+                          className={`overflow-hidden rounded-xl border-2 text-left transition hover:-translate-y-0.5 hover:shadow-lg ${
+                            selected ? 'border-indigo-600 shadow-md' : 'border-gray-200'
+                          }`}
+                        >
+                          <div
+                            className="flex h-28 items-end gap-2 p-3"
+                            style={{ backgroundColor: preset.settings.backgroundColor }}
+                          >
+                            <div
+                              className="flex h-12 flex-1 items-center rounded-lg px-3 text-xs font-semibold shadow-sm"
+                              style={{
+                                backgroundColor: preset.settings.heroBgColor,
+                                color: preset.settings.heroTextColor,
+                              }}
+                            >
+                              {preset.name}
+                            </div>
+                            <div
+                              className="h-12 w-12 rounded-lg border"
+                              style={{
+                                backgroundColor: preset.settings.cardColor,
+                                borderColor: preset.settings.cardBorderColor,
+                              }}
+                            />
+                          </div>
+                          <div className="p-4">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="font-semibold text-gray-900">{preset.name}</span>
+                              {selected && (
+                                <span className="rounded-full bg-indigo-50 px-2 py-1 text-xs font-semibold text-indigo-700">
+                                  Selected
+                                </span>
+                              )}
+                            </div>
+                            <p className="mt-1 text-sm text-gray-600">{preset.description}</p>
+                            <div className="mt-3 flex gap-2" aria-label={`${preset.name} color palette`}>
+                              {preset.swatches.map((color) => (
+                                <span
+                                  key={color}
+                                  className="h-5 w-5 rounded-full border border-black/10"
+                                  style={{ backgroundColor: color }}
+                                />
+                              ))}
+                            </div>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <p className="rounded-lg bg-indigo-50 p-3 text-sm text-indigo-900">
+                    Choose a preset, then press <strong>Save Theme</strong> to apply it throughout the storefront.
+                  </p>
+                </div>
+              )}
+
               {/* Colors Tab */}
               {activeTab === 'colors' && (
                 <div className="space-y-6">

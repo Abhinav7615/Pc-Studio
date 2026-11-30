@@ -888,7 +888,7 @@ export default function ProductList({ initialSearchQuery = '' }: ProductListProp
       )}
 
       {/* Filter and Product Grid */}
-      <div className="mb-8 bg-white p-3 sm:p-6 rounded-lg shadow-md border border-gray-200">
+      <div className="product-theme-filter mb-8 bg-white p-3 sm:p-6 rounded-lg shadow-md border border-gray-200">
         <div className="flex flex-col gap-3 sm:gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <h2 className="text-2xl font-bold text-gray-900 mb-2">🔍 Filter Products</h2>
@@ -984,7 +984,7 @@ export default function ProductList({ initialSearchQuery = '' }: ProductListProp
           </div>
         ) : (
           filteredProducts.map(product => (
-            <div key={product._id} className="group relative overflow-hidden rounded-xl md:rounded-2xl bg-white p-3 sm:p-4 md:p-6 shadow-lg transition hover:-translate-y-1 hover:shadow-2xl" onClick={() => openProductModal(product)}>
+            <div key={product._id} className="product-theme-card group relative overflow-hidden rounded-xl md:rounded-2xl bg-white p-3 sm:p-4 md:p-6 shadow-lg transition hover:-translate-y-1 hover:shadow-2xl" onClick={() => openProductModal(product)}>
               <div className="absolute right-2 top-2 md:right-4 md:top-4 flex flex-wrap gap-1 md:gap-2 items-center z-10">
                 {product.discountPercent > 0 && (
                   <span className="rounded-full bg-red-100 px-2 md:px-3 py-0.5 md:py-1 text-xs font-semibold text-red-700">-{product.discountPercent}%</span>
@@ -1011,11 +1011,11 @@ export default function ProductList({ initialSearchQuery = '' }: ProductListProp
               {product.images.length > 0 && (
                 <img src={product.images[0]} alt={product.name} width={300} height={200} loading="lazy" className="w-full h-32 xs:h-40 md:h-48 object-cover rounded-xl md:rounded-2xl mb-2 md:mb-4" />
               )}
-              <h3 className="text-base sm:text-lg md:text-xl font-bold text-gray-900 mb-1 md:mb-2">{product.name}</h3>
-              <p className="text-gray-700 mb-2 md:mb-3 text-xs sm:text-sm leading-relaxed line-clamp-2">{product.description}</p>
+              <h3 className="product-theme-title text-base sm:text-lg md:text-xl font-bold text-gray-900 mb-1 md:mb-2">{product.name}</h3>
+              <p className="product-theme-description text-gray-700 mb-2 md:mb-3 text-xs sm:text-sm leading-relaxed line-clamp-2">{product.description}</p>
               <div className="flex flex-wrap items-center justify-between gap-1 sm:gap-2 md:gap-3">
                 <div>
-                  <p className="text-sm md:text-lg font-bold text-red-600">₹{(finalPrice(product.originalPrice, product.discountPercent) * (1 + (product.gstPercent || 0) / 100)).toFixed(2)}</p>
+                  <p className="product-theme-price text-sm md:text-lg font-bold text-red-600">₹{(finalPrice(product.originalPrice, product.discountPercent) * (1 + (product.gstPercent || 0) / 100)).toFixed(2)}</p>
                   <p className="text-xs text-gray-500">(incl. {product.gstPercent || 0}% GST)</p>
                   {product.discountPercent > 0 && (
                     <p className="text-xs md:text-sm text-gray-500 line-through">₹{product.originalPrice}</p>
@@ -1033,7 +1033,7 @@ export default function ProductList({ initialSearchQuery = '' }: ProductListProp
                     e.stopPropagation();
                     handleAddToCart(product, 1, false);
                   }}
-                  className="flex-1 rounded-xl md:rounded-2xl bg-blue-600 px-3 md:px-4 py-2.5 md:py-3 text-sm font-semibold text-white transition hover:bg-blue-700 min-h-[44px]"
+                  className="btn-primary flex-1 rounded-xl md:rounded-2xl px-3 md:px-4 py-2.5 md:py-3 text-sm font-semibold transition min-h-[44px]"
                   aria-label={`Add ${product.name} to cart`}
                 >
                   Add to Cart
@@ -1045,7 +1045,7 @@ export default function ProductList({ initialSearchQuery = '' }: ProductListProp
                     e.stopPropagation();
                     handleAddToCart(product, 1, true);
                   }}
-                  className="flex-1 rounded-xl md:rounded-2xl bg-emerald-600 px-3 md:px-4 py-2.5 md:py-3 text-sm font-semibold text-white transition hover:bg-emerald-700 min-h-[44px]"
+                  className="btn-secondary flex-1 rounded-xl md:rounded-2xl px-3 md:px-4 py-2.5 md:py-3 text-sm font-semibold transition min-h-[44px]"
                   aria-label={`Buy ${product.name} now`}
                 >
                   Buy Now

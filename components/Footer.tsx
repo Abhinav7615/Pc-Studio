@@ -23,7 +23,7 @@ export default function Footer({ settings = {} as BusinessSettings }) {
   const borderColor = settings.footerBorderColor || '#334155';
   return (
     <footer
-      className="w-full pt-12 pb-0 px-0 mt-auto shadow-2xl rounded-t-3xl border-t"
+      className="site-footer w-full pt-12 pb-0 px-0 mt-auto shadow-2xl rounded-t-3xl border-t"
       style={{
         background: bgColor,
         color: textColor,

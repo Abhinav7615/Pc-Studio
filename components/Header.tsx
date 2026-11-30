@@ -114,7 +114,11 @@ export default function Header() {
   };
 
   return (
-    <header className={`sticky top-0 z-50 transition-all duration-300 ${isScrolled ? 'bg-white/95 shadow-xl backdrop-blur-xl border-b border-slate-200' : 'bg-transparent'}`} style={{ color: 'var(--text-color)' }}>
+    <header
+      data-scrolled={isScrolled}
+      className={`site-header sticky top-0 z-50 transition-all duration-300 ${isScrolled ? 'bg-white/95 shadow-xl backdrop-blur-xl border-b border-slate-200' : 'bg-transparent'}`}
+      style={{ color: 'var(--text-color)' }}
+    >
       <div className="container flex flex-wrap items-center justify-between gap-3 px-4 py-3 md:px-6 md:py-4">
         <div className="flex items-center gap-3">
           <button
@@ -136,7 +140,7 @@ export default function Header() {
               />
             </div>
           ) : (
-            <div className="flex h-12 w-12 items-center justify-center rounded-3xl bg-gradient-to-br from-blue-600 to-cyan-500 text-white shadow-lg shadow-cyan-200/30">
+            <div className="brand-mark flex h-12 w-12 items-center justify-center rounded-3xl text-white shadow-lg shadow-cyan-200/30">
               <span className="text-2xl">🛍️</span>
             </div>
           )}
@@ -163,7 +167,7 @@ export default function Header() {
               className="w-full bg-transparent text-sm text-slate-900 placeholder:text-slate-400 outline-none"
             />
           </div>
-          <button type="submit" className="rounded-full bg-gradient-to-r from-blue-600 to-cyan-500 px-5 py-2 text-sm font-semibold text-white shadow-lg shadow-cyan-500/10 transition hover:opacity-95">
+          <button type="submit" className="btn-primary rounded-full px-5 py-2 text-sm font-semibold shadow-lg shadow-cyan-500/10 transition hover:opacity-95">
             Search
           </button>
         </form>

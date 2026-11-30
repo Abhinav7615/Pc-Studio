@@ -49,6 +49,11 @@ const BusinessSettingsSchema = new mongoose.Schema({
   containerMaxWidth: { type: String, default: '1280px' },
   
   // Main Theme Colors
+  themePreset: {
+    type: String,
+    enum: ['custom', 'aurora', 'midnight', 'forest', 'terracotta', 'graphite'],
+    default: 'aurora',
+  },
   primaryColor: { type: String, default: '#3b82f6' },
   secondaryColor: { type: String, default: '#8b5cf6' },
   accentColor: { type: String, default: '#10b981' },

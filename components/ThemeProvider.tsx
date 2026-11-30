@@ -1,8 +1,10 @@
 'use client';
 
 import { useEffect } from 'react';
+import { findThemePreset } from '@/lib/themePresets';
 
 interface ThemeSettings {
+  themePreset?: string;
   primaryColor?: string;
   secondaryColor?: string;
   accentColor?: string;
@@ -56,6 +58,9 @@ export default function ThemeProvider({ children }: { children: React.ReactNode 
         if (res.ok) {
           const settings: ThemeSettings = await res.json();
           const root = document.documentElement;
+          const preset = findThemePreset(settings);
+          if (preset) root.setAttribute('data-theme-design', preset.design);
+          else root.removeAttribute('data-theme-design');
           
           if (settings.primaryColor) root.style.setProperty('--primary-color', settings.primaryColor);
           if (settings.secondaryColor) root.style.setProperty('--secondary-color', settings.secondaryColor);
@@ -110,6 +115,9 @@ export default function ThemeProvider({ children }: { children: React.ReactNode 
     };
 
     applyTheme();
+
+    const handleThemeUpdate = () => applyTheme();
+    window.addEventListener('site-theme-updated', handleThemeUpdate);
     
     // Re-apply on visibility change (when tab becomes visible)
     const handleVisibilityChange = () => {
@@ -120,6 +128,7 @@ export default function ThemeProvider({ children }: { children: React.ReactNode 
     
     document.addEventListener('visibilitychange', handleVisibilityChange);
     return () => {
+      window.removeEventListener('site-theme-updated', handleThemeUpdate);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
   }, []);

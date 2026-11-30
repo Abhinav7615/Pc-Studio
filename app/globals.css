@@ -264,6 +264,150 @@ p, li, label, span {
   background-size: 200% 100%;
   animation: shimmer 1.2s linear infinite;
 }
+
+.site-header[data-scrolled="true"] {
+  background-color: var(--header-bg) !important;
+  border-bottom-color: var(--card-border) !important;
+}
+
+.brand-mark {
+  background-image: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+  color: var(--button-primary-text);
+}
+
+.product-theme-card {
+  background-color: var(--product-card-bg) !important;
+  border: 1px solid var(--product-card-border);
+  border-radius: var(--card-radius) !important;
+  color: var(--text-color);
+}
+
+.product-theme-title {
+  color: var(--product-title-color) !important;
+  font-family: var(--heading-font);
+}
+
+.product-theme-description {
+  color: var(--text-color) !important;
+}
+
+.product-theme-price {
+  color: var(--product-price-color) !important;
+}
+
+.product-theme-filter {
+  background-color: var(--card-color) !important;
+  border-color: var(--card-border) !important;
+  border-radius: var(--card-radius) !important;
+}
+
+.product-theme-filter h2,
+.product-theme-filter label {
+  color: var(--heading-color) !important;
+}
+
+.product-theme-filter p {
+  color: var(--text-color) !important;
+}
+
+.site-footer {
+  border-radius: var(--card-radius) var(--card-radius) 0 0 !important;
+}
+
+html[data-theme-design="aurora"] .product-theme-card {
+  box-shadow: 0 14px 32px rgba(37, 99, 235, 0.1);
+}
+
+html[data-theme-design="midnight"] .product-theme-card {
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+}
+
+html[data-theme-design="forest"] .product-theme-card {
+  border-width: 2px;
+  box-shadow: 0 8px 20px rgba(21, 128, 61, 0.08);
+}
+
+html[data-theme-design="editorial"] .product-theme-card {
+  border-top: 3px solid var(--primary-color);
+  box-shadow: none;
+}
+
+html[data-theme-design="editorial"] .product-theme-title {
+  letter-spacing: -0.02em;
+}
+
+html[data-theme-design="minimal"] .product-theme-card,
+html[data-theme-design="minimal"] .site-footer {
+  box-shadow: none;
+}
+
+html[data-theme-design="minimal"] .site-footer {
+  border-radius: 0 !important;
+}
+
+html[data-theme-design] {
+  --theme-surface: var(--card-color);
+  --theme-border: var(--card-border);
+}
+
+html[data-theme-design] :is(.bg-white, .bg-gray-50, .bg-slate-50) {
+  background-color: var(--card-color) !important;
+  border-color: var(--card-border) !important;
+  border-radius: var(--card-radius);
+}
+
+html[data-theme-design] :is(.bg-gray-100, .bg-slate-100) {
+  background-color: var(--feature-bg) !important;
+}
+
+html[data-theme-design] :is(.text-gray-900, .text-slate-900, .text-gray-800, .text-slate-800, .text-black) {
+  color: var(--heading-color) !important;
+}
+
+html[data-theme-design] :is(.text-gray-700, .text-slate-700, .text-gray-600, .text-slate-600) {
+  color: var(--text-color) !important;
+}
+
+html[data-theme-design] :is(
+  .border-gray-100,
+  .border-gray-200,
+  .border-gray-300,
+  .border-slate-100,
+  .border-slate-200,
+  .border-slate-300
+) {
+  border-color: var(--card-border) !important;
+}
+
+html[data-theme-design] :is(.bg-blue-600, .bg-indigo-600, .bg-cyan-600, .bg-sky-600) {
+  background-color: var(--button-primary-bg) !important;
+  color: var(--button-primary-text) !important;
+  border-radius: var(--button-radius) !important;
+}
+
+html[data-theme-design] :is(.bg-green-600, .bg-emerald-600, .bg-teal-600) {
+  background-color: var(--button-secondary-bg) !important;
+  color: var(--button-secondary-text) !important;
+  border-radius: var(--button-radius) !important;
+}
+
+html[data-theme-design="aurora"] :is(.bg-white, .bg-gray-50, .bg-slate-50) {
+  box-shadow: 0 8px 24px rgba(37, 99, 235, 0.06);
+}
+
+html[data-theme-design="midnight"] :is(.bg-white, .bg-gray-50, .bg-slate-50) {
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+}
+
+html[data-theme-design="forest"] :is(.bg-white, .bg-gray-50, .bg-slate-50) {
+  box-shadow: 0 6px 18px rgba(21, 128, 61, 0.06);
+}
+
+html[data-theme-design="editorial"] :is(.bg-white, .bg-gray-50, .bg-slate-50),
+html[data-theme-design="minimal"] :is(.bg-white, .bg-gray-50, .bg-slate-50) {
+  box-shadow: none !important;
+}
+
 @keyframes shimmer {
   0% { background-position: 200% 0; }
   100% { background-position: -200% 0; }
