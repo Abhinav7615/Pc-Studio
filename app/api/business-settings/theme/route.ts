@@ -6,8 +6,13 @@ import BusinessSettings from '@/models/BusinessSettings';
 import { createNotificationAndPush } from '@/lib/notifications';
 import { THEME_PRESETS } from '@/lib/themePresets';
 import { LOADING_GADGETS } from '@/lib/animationSettings';
+import {
+  isAuthShowcaseDeviceId,
+  isAuthShowcaseImagePath,
+  type AuthShowcaseSettings,
+} from '@/lib/authShowcaseSettings';
 
-function toBoolean(value: any): boolean {
+function toBoolean(value: unknown): boolean {
   if (typeof value === 'boolean') return value;
   if (typeof value === 'string') return value === 'true';
   return false;
@@ -46,11 +51,62 @@ export async function PUT(request: NextRequest) {
     ) {
       return NextResponse.json({ error: 'Invalid loading gadget' }, { status: 400 });
     }
+    if (
+      body.authShowcaseAnimationsEnabled !== undefined &&
+      typeof body.authShowcaseAnimationsEnabled !== 'boolean'
+    ) {
+      return NextResponse.json({ error: 'Invalid showcase animation setting' }, { status: 400 });
+    }
 
+    const showcaseTextLimits: Record<keyof AuthShowcaseSettings, number> = {
+      authShowcaseAnimationsEnabled: 0,
+      authShowcaseBrandTitle: 60,
+      authShowcaseBrandSubtitle: 100,
+      authShowcaseLoginEyebrow: 50,
+      authShowcaseLoginTitle: 100,
+      authShowcaseLoginDescription: 240,
+      authShowcaseRegisterEyebrow: 50,
+      authShowcaseRegisterTitle: 100,
+      authShowcaseRegisterDescription: 240,
+      authShowcaseFeatureOne: 100,
+      authShowcaseFeatureTwo: 100,
+      authShowcaseFeatureThree: 100,
+      authShowcaseFooter: 120,
+      authShowcaseDeviceOne: 0,
+      authShowcaseDeviceTwo: 0,
+      authShowcaseDeviceOneImage: 0,
+      authShowcaseDeviceTwoImage: 0,
+    };
+
+    for (const [field, maxLength] of Object.entries(showcaseTextLimits)) {
+      const value = body[field];
+      if (value !== undefined && maxLength > 0 && (typeof value !== 'string' || value.length > maxLength)) {
+        return NextResponse.json({ error: `Invalid ${field}; maximum length is ${maxLength}` }, { status: 400 });
+      }
+    }
+
+    for (const field of ['authShowcaseDeviceOne', 'authShowcaseDeviceTwo'] as const) {
+      if (body[field] !== undefined && !isAuthShowcaseDeviceId(body[field])) {
+        return NextResponse.json({ error: `Invalid ${field}` }, { status: 400 });
+      }
+    }
+    for (const field of ['authShowcaseDeviceOneImage', 'authShowcaseDeviceTwoImage'] as const) {
+      if (body[field] !== undefined && !isAuthShowcaseImagePath(body[field])) {
+        return NextResponse.json({ error: `Invalid ${field}` }, { status: 400 });
+      }
+    }
     let settings = await BusinessSettings.findOne();
 
     if (!settings) {
       settings = new BusinessSettings();
+    }
+    if (
+      (body.authShowcaseDeviceOne === 'custom' &&
+        !(body.authShowcaseDeviceOneImage || settings.authShowcaseDeviceOneImage)) ||
+      (body.authShowcaseDeviceTwo === 'custom' &&
+        !(body.authShowcaseDeviceTwoImage || settings.authShowcaseDeviceTwoImage))
+    ) {
+      return NextResponse.json({ error: 'Upload a custom device image before selecting it.' }, { status: 400 });
     }
 
     // Save current settings to history before updating
@@ -61,6 +117,23 @@ export async function PUT(request: NextRequest) {
       loadingAnimationsEnabled: settings.loadingAnimationsEnabled,
       loadingGadgetMode: settings.loadingGadgetMode,
       loadingGadget: settings.loadingGadget,
+      authShowcaseAnimationsEnabled: settings.authShowcaseAnimationsEnabled,
+      authShowcaseBrandTitle: settings.authShowcaseBrandTitle,
+      authShowcaseBrandSubtitle: settings.authShowcaseBrandSubtitle,
+      authShowcaseLoginEyebrow: settings.authShowcaseLoginEyebrow,
+      authShowcaseLoginTitle: settings.authShowcaseLoginTitle,
+      authShowcaseLoginDescription: settings.authShowcaseLoginDescription,
+      authShowcaseRegisterEyebrow: settings.authShowcaseRegisterEyebrow,
+      authShowcaseRegisterTitle: settings.authShowcaseRegisterTitle,
+      authShowcaseRegisterDescription: settings.authShowcaseRegisterDescription,
+      authShowcaseFeatureOne: settings.authShowcaseFeatureOne,
+      authShowcaseFeatureTwo: settings.authShowcaseFeatureTwo,
+      authShowcaseFeatureThree: settings.authShowcaseFeatureThree,
+      authShowcaseFooter: settings.authShowcaseFooter,
+      authShowcaseDeviceOne: settings.authShowcaseDeviceOne,
+      authShowcaseDeviceTwo: settings.authShowcaseDeviceTwo,
+      authShowcaseDeviceOneImage: settings.authShowcaseDeviceOneImage,
+      authShowcaseDeviceTwoImage: settings.authShowcaseDeviceTwoImage,
       primaryColor: settings.primaryColor,
       secondaryColor: settings.secondaryColor,
       accentColor: settings.accentColor,
@@ -149,6 +222,25 @@ export async function PUT(request: NextRequest) {
     }
     if (body.loadingGadgetMode !== undefined) settings.loadingGadgetMode = body.loadingGadgetMode;
     if (body.loadingGadget !== undefined) settings.loadingGadget = body.loadingGadget;
+    if (body.authShowcaseBrandTitle !== undefined) settings.authShowcaseBrandTitle = body.authShowcaseBrandTitle.trim();
+    if (body.authShowcaseBrandSubtitle !== undefined) settings.authShowcaseBrandSubtitle = body.authShowcaseBrandSubtitle.trim();
+    if (body.authShowcaseLoginEyebrow !== undefined) settings.authShowcaseLoginEyebrow = body.authShowcaseLoginEyebrow.trim();
+    if (body.authShowcaseLoginTitle !== undefined) settings.authShowcaseLoginTitle = body.authShowcaseLoginTitle.trim();
+    if (body.authShowcaseLoginDescription !== undefined) settings.authShowcaseLoginDescription = body.authShowcaseLoginDescription.trim();
+    if (body.authShowcaseRegisterEyebrow !== undefined) settings.authShowcaseRegisterEyebrow = body.authShowcaseRegisterEyebrow.trim();
+    if (body.authShowcaseRegisterTitle !== undefined) settings.authShowcaseRegisterTitle = body.authShowcaseRegisterTitle.trim();
+    if (body.authShowcaseRegisterDescription !== undefined) settings.authShowcaseRegisterDescription = body.authShowcaseRegisterDescription.trim();
+    if (body.authShowcaseFeatureOne !== undefined) settings.authShowcaseFeatureOne = body.authShowcaseFeatureOne.trim();
+    if (body.authShowcaseFeatureTwo !== undefined) settings.authShowcaseFeatureTwo = body.authShowcaseFeatureTwo.trim();
+    if (body.authShowcaseFeatureThree !== undefined) settings.authShowcaseFeatureThree = body.authShowcaseFeatureThree.trim();
+    if (body.authShowcaseFooter !== undefined) settings.authShowcaseFooter = body.authShowcaseFooter.trim();
+    if (body.authShowcaseDeviceOne !== undefined) settings.authShowcaseDeviceOne = body.authShowcaseDeviceOne;
+    if (body.authShowcaseDeviceTwo !== undefined) settings.authShowcaseDeviceTwo = body.authShowcaseDeviceTwo;
+    if (body.authShowcaseDeviceOneImage !== undefined) settings.authShowcaseDeviceOneImage = body.authShowcaseDeviceOneImage;
+    if (body.authShowcaseDeviceTwoImage !== undefined) settings.authShowcaseDeviceTwoImage = body.authShowcaseDeviceTwoImage;
+    if (body.authShowcaseAnimationsEnabled !== undefined) {
+      settings.authShowcaseAnimationsEnabled = body.authShowcaseAnimationsEnabled;
+    }
     settings.primaryColor = body.primaryColor;
     settings.secondaryColor = body.secondaryColor;
     settings.accentColor = body.accentColor;

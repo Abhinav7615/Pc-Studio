@@ -5,6 +5,7 @@ import { signIn } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import TechLoading from '@/components/TechLoading';
+import AuthShowcase from '@/components/AuthShowcase';
 // import { auth, getRecaptchaVerifier } from '@/lib/firebaseClient';
 // import { signInWithPhoneNumber } from 'firebase/auth';
 
@@ -247,53 +248,57 @@ export default function Login() {
   };
 
   return (
-    <div className="auth-page min-h-screen flex items-center justify-center bg-gray-100">
-      <div className="auth-card bg-white p-8 rounded-lg shadow-md w-full max-w-md">
-        <h2 className="text-3xl font-bold mb-6 text-center text-blue-600">
-          Login
-        </h2>
+    <main className="auth-page">
+      <div className="auth-shell auth-shell--login">
+        <AuthShowcase mode="login" />
+        <section className="auth-card auth-card--login">
+          <div className="auth-card-heading">
+            <span className="auth-card-eyebrow">YOUR ACCOUNT</span>
+            <h1>Welcome back</h1>
+            <p>Sign in to continue to your PC Studio account.</p>
+          </div>
         {error && (
-          <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
+          <div className="auth-alert auth-alert--error" role="alert">
             {error}
           </div>
         )}
         {adminError && (
-          <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
+          <div className="auth-alert auth-alert--error" role="alert">
             {adminError}
           </div>
         )}
-        <form onSubmit={handleSubmit}>
-          <div className="mb-4">
-            <label className="block text-gray-900 font-bold mb-1">Email or Mobile</label>
+        <form onSubmit={handleSubmit} className="auth-form">
+          <div className="auth-field">
+            <label htmlFor="login-identifier">Email or mobile</label>
             <input
+              id="login-identifier"
               type="text"
               value={identifier}
               onChange={(e) => setIdentifier(e.target.value)}
-              className={`w-full px-3 py-2 border rounded focus:outline-none text-gray-900 placeholder-gray-400
-                ${isAdminMode ? 'border-red-400 focus:border-red-600' : isStaffMode ? 'border-orange-400 focus:border-orange-600' : 'border-gray-300 focus:border-blue-600'}
-              `}
+              className={`auth-input ${isAdminMode ? 'auth-input--admin' : isStaffMode ? 'auth-input--staff' : ''}`}
               required
-              placeholder="Enter email or mobile"
+              autoComplete="username"
+              placeholder="Enter your email or mobile number"
             />
           </div>
-          <div className="mb-6">
-            <label className="block text-gray-900 font-bold mb-1">Password</label>
-            <div className="relative">
+          <div className="auth-field">
+            <label htmlFor="login-password">Password</label>
+            <div className="auth-password-field">
               <input
+                id="login-password"
                 type={showPassword ? 'text' : 'password'}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className={`w-full px-3 py-2 border rounded focus:outline-none bg-white text-gray-900 placeholder-gray-400
-                  ${isAdminMode ? 'border-red-400 focus:border-red-600' : isStaffMode ? 'border-orange-400 focus:border-orange-600' : 'border-gray-300 focus:border-blue-600'}
-                `}
+                className={`auth-input ${isAdminMode ? 'auth-input--admin' : isStaffMode ? 'auth-input--staff' : ''}`}
                 required
                 placeholder={isAdminMode ? 'Enter admin password' : isStaffMode ? 'Enter staff password' : 'Enter password'}
                 aria-label="Password"
+                autoComplete="current-password"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((s) => !s)}
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-sm text-gray-700 px-2 py-1"
+                className="auth-password-toggle"
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
                 title={showPassword ? 'Hide password' : 'Show password'}
               >
@@ -304,36 +309,27 @@ export default function Login() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full font-bold py-2 rounded transition disabled:opacity-50 bg-blue-600 text-white hover:bg-blue-700"
+            className="auth-submit"
           >
-            {loading ? 'Logging in...' : 'Login'}
+            <span>{loading ? 'Logging in...' : 'Sign in'}</span>
+            <span aria-hidden="true">→</span>
           </button>
         </form>
 
         {!isAdminMode && !isStaffMode && (
-          <>
-            <div className="mt-4 text-center">
-              <Link href="/forgot-password" className="text-blue-600 hover:text-blue-800 text-sm">
-                Forgot Password?
-              </Link>
-            </div>
-            <hr className="my-4" />
-            <div className="mt-4 text-center">
-              <p className="text-gray-700 text-sm mb-2 font-medium">Don&apos;t have an account?</p>
-              <Link href="/register" className="text-blue-600 hover:text-blue-800 font-bold">
-                Register here
-              </Link>
-            </div>
-          </>
+          <div className="auth-card-links">
+            <Link href="/forgot-password" className="auth-text-link">Forgot password?</Link>
+            <p>
+              New to PC Studio?{' '}
+              <Link href="/register" className="auth-text-link auth-text-link--strong">Create an account</Link>
+            </p>
+          </div>
         )}
 
-        <div className="mt-6 text-center">
-          <Link href="/" className="text-gray-700 hover:text-gray-900 text-sm font-medium">
-            ← Back to Home
-          </Link>
-        </div>
+          <Link href="/" className="auth-back-link">← Back to store</Link>
+        </section>
       </div>
       {loading && <TechLoading compact message="Signing you in..." />}
-    </div>
+    </main>
   );
 }

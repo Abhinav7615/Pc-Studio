@@ -1,16 +1,17 @@
 'use client';
 
-import { useEffect } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
 import { findThemePreset } from '@/lib/themePresets';
 import { LOADING_GADGETS } from '@/lib/animationSettings';
+import type { AuthShowcaseSettings } from '@/lib/authShowcaseSettings';
 
-interface ThemeSettings {
+export interface ThemeSettings extends Partial<AuthShowcaseSettings> {
   themePreset?: string;
-  siteAnimationsEnabled?: boolean;
-  authAnimationsEnabled?: boolean;
   loadingAnimationsEnabled?: boolean;
   loadingGadgetMode?: string;
   loadingGadget?: string;
+  siteAnimationsEnabled?: boolean;
+  authAnimationsEnabled?: boolean;
   primaryColor?: string;
   secondaryColor?: string;
   accentColor?: string;
@@ -55,7 +56,15 @@ interface ThemeSettings {
   invoiceLogo?: string;
 }
 
+const ThemeSettingsContext = createContext<ThemeSettings | null>(null);
+
+export function useThemeSettings() {
+  return useContext(ThemeSettingsContext);
+}
+
 export default function ThemeProvider({ children }: { children: React.ReactNode }) {
+  const [themeSettings, setThemeSettings] = useState<ThemeSettings | null>(null);
+
   useEffect(() => {
     const applyTheme = async () => {
       try {
@@ -63,6 +72,7 @@ export default function ThemeProvider({ children }: { children: React.ReactNode 
         const res = await fetch(`/api/business-settings?t=${Date.now()}`);
         if (res.ok) {
           const settings: ThemeSettings = await res.json();
+          setThemeSettings(settings);
           const root = document.documentElement;
           const preset = findThemePreset(settings);
           if (preset) root.setAttribute('data-theme-design', preset.design);
@@ -74,6 +84,11 @@ export default function ThemeProvider({ children }: { children: React.ReactNode 
           root.dataset.loadingGadget = LOADING_GADGETS.some(({ id }) => id === settings.loadingGadget)
             ? settings.loadingGadget || 'laptop'
             : 'laptop';
+          root.dataset.authShowcaseAnimations = String(
+            settings.siteAnimationsEnabled !== false &&
+            settings.authAnimationsEnabled !== false &&
+            settings.authShowcaseAnimationsEnabled !== false,
+          );
           
           if (settings.primaryColor) root.style.setProperty('--primary-color', settings.primaryColor);
           if (settings.secondaryColor) root.style.setProperty('--secondary-color', settings.secondaryColor);
@@ -146,5 +161,9 @@ export default function ThemeProvider({ children }: { children: React.ReactNode 
     };
   }, []);
 
-  return <>{children}</>;
+  return (
+    <ThemeSettingsContext.Provider value={themeSettings}>
+      {children}
+    </ThemeSettingsContext.Provider>
+  );
 }

@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import { LOADING_GADGETS } from '@/lib/animationSettings';
+import { AUTH_SHOWCASE_DEFAULTS } from '@/lib/authShowcaseSettings';
 
 const BusinessSettingsSchema = new mongoose.Schema({
   websiteName: { type: String, default: 'Refurbished PC Studio' },
@@ -64,6 +65,34 @@ const BusinessSettingsSchema = new mongoose.Schema({
     enum: LOADING_GADGETS.map(({ id }) => id),
     default: 'laptop',
   },
+  authShowcaseAnimationsEnabled: {
+    type: Boolean,
+    default: AUTH_SHOWCASE_DEFAULTS.authShowcaseAnimationsEnabled,
+  },
+  authShowcaseBrandTitle: { type: String, default: AUTH_SHOWCASE_DEFAULTS.authShowcaseBrandTitle },
+  authShowcaseBrandSubtitle: { type: String, default: AUTH_SHOWCASE_DEFAULTS.authShowcaseBrandSubtitle },
+  authShowcaseLoginEyebrow: { type: String, default: AUTH_SHOWCASE_DEFAULTS.authShowcaseLoginEyebrow },
+  authShowcaseLoginTitle: { type: String, default: AUTH_SHOWCASE_DEFAULTS.authShowcaseLoginTitle },
+  authShowcaseLoginDescription: { type: String, default: AUTH_SHOWCASE_DEFAULTS.authShowcaseLoginDescription },
+  authShowcaseRegisterEyebrow: { type: String, default: AUTH_SHOWCASE_DEFAULTS.authShowcaseRegisterEyebrow },
+  authShowcaseRegisterTitle: { type: String, default: AUTH_SHOWCASE_DEFAULTS.authShowcaseRegisterTitle },
+  authShowcaseRegisterDescription: { type: String, default: AUTH_SHOWCASE_DEFAULTS.authShowcaseRegisterDescription },
+  authShowcaseFeatureOne: { type: String, default: AUTH_SHOWCASE_DEFAULTS.authShowcaseFeatureOne },
+  authShowcaseFeatureTwo: { type: String, default: AUTH_SHOWCASE_DEFAULTS.authShowcaseFeatureTwo },
+  authShowcaseFeatureThree: { type: String, default: AUTH_SHOWCASE_DEFAULTS.authShowcaseFeatureThree },
+  authShowcaseFooter: { type: String, default: AUTH_SHOWCASE_DEFAULTS.authShowcaseFooter },
+  authShowcaseDeviceOne: {
+    type: String,
+    enum: ['custom', ...LOADING_GADGETS.map(({ id }) => id)],
+    default: AUTH_SHOWCASE_DEFAULTS.authShowcaseDeviceOne,
+  },
+  authShowcaseDeviceTwo: {
+    type: String,
+    enum: ['custom', ...LOADING_GADGETS.map(({ id }) => id)],
+    default: AUTH_SHOWCASE_DEFAULTS.authShowcaseDeviceTwo,
+  },
+  authShowcaseDeviceOneImage: { type: String, default: AUTH_SHOWCASE_DEFAULTS.authShowcaseDeviceOneImage },
+  authShowcaseDeviceTwoImage: { type: String, default: AUTH_SHOWCASE_DEFAULTS.authShowcaseDeviceTwoImage },
   primaryColor: { type: String, default: '#3b82f6' },
   secondaryColor: { type: String, default: '#8b5cf6' },
   accentColor: { type: String, default: '#10b981' },

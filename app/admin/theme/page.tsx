@@ -1,10 +1,19 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import Image from 'next/image';
 import { findThemePreset, THEME_PRESETS } from '@/lib/themePresets';
 import { LOADING_GADGETS, type LoadingGadgetId, type LoadingGadgetMode } from '@/lib/animationSettings';
+import {
+  AUTH_SHOWCASE_DEFAULTS,
+  isAuthShowcaseDeviceId,
+  isAuthShowcaseImagePath,
+  type AuthShowcaseDeviceId,
+  type AuthShowcaseSettings,
+} from '@/lib/authShowcaseSettings';
+import AuthShowcase from '@/components/AuthShowcase';
 
-interface ThemeSettings {
+interface ThemeSettings extends AuthShowcaseSettings {
   themePreset: string;
   siteAnimationsEnabled: boolean;
   authAnimationsEnabled: boolean;
@@ -71,7 +80,51 @@ interface ThemeSettings {
   containerMaxWidth: string;
 }
 
+type AuthShowcaseTextKey =
+  | 'authShowcaseBrandTitle'
+  | 'authShowcaseBrandSubtitle'
+  | 'authShowcaseLoginEyebrow'
+  | 'authShowcaseLoginTitle'
+  | 'authShowcaseLoginDescription'
+  | 'authShowcaseRegisterEyebrow'
+  | 'authShowcaseRegisterTitle'
+  | 'authShowcaseRegisterDescription'
+  | 'authShowcaseFeatureOne'
+  | 'authShowcaseFeatureTwo'
+  | 'authShowcaseFeatureThree'
+  | 'authShowcaseFooter';
+
+const authShowcaseTextFields: Array<{
+  key: AuthShowcaseTextKey;
+  label: string;
+  section: string;
+  maxLength: number;
+  multiline?: boolean;
+}> = [
+  { key: 'authShowcaseBrandTitle', label: 'Brand title', section: 'Brand', maxLength: 60 },
+  { key: 'authShowcaseBrandSubtitle', label: 'Brand subtitle', section: 'Brand', maxLength: 100 },
+  { key: 'authShowcaseLoginEyebrow', label: 'Login eyebrow', section: 'Login text', maxLength: 50 },
+  { key: 'authShowcaseLoginTitle', label: 'Login headline', section: 'Login text', maxLength: 100 },
+  { key: 'authShowcaseLoginDescription', label: 'Login description', section: 'Login text', maxLength: 240, multiline: true },
+  { key: 'authShowcaseRegisterEyebrow', label: 'Registration eyebrow', section: 'Registration text', maxLength: 50 },
+  { key: 'authShowcaseRegisterTitle', label: 'Registration headline', section: 'Registration text', maxLength: 100 },
+  { key: 'authShowcaseRegisterDescription', label: 'Registration description', section: 'Registration text', maxLength: 240, multiline: true },
+  { key: 'authShowcaseFeatureOne', label: 'Highlight 1', section: 'Highlights', maxLength: 100 },
+  { key: 'authShowcaseFeatureTwo', label: 'Highlight 2', section: 'Highlights', maxLength: 100 },
+  { key: 'authShowcaseFeatureThree', label: 'Highlight 3', section: 'Highlights', maxLength: 100 },
+  { key: 'authShowcaseFooter', label: 'Footer line', section: 'Highlights', maxLength: 120 },
+];
+
+function isAuthShowcaseDevice(value: unknown): value is AuthShowcaseDeviceId {
+  return isAuthShowcaseDeviceId(value);
+}
+
+function isUploadedImagePath(value: unknown): value is string {
+  return isAuthShowcaseImagePath(value);
+}
+
 const defaultTheme: ThemeSettings = {
+  ...AUTH_SHOWCASE_DEFAULTS,
   themePreset: 'aurora',
   siteAnimationsEnabled: true,
   authAnimationsEnabled: true,
@@ -167,6 +220,7 @@ export default function ThemeCustomizationPage() {
   const [success, setSuccess] = useState('');
   const [activeTab, setActiveTab] = useState('presets');
   const [history, setHistory] = useState<{ timestamp: Date; settings: ThemeSettings }[]>([]);
+  const [uploadingShowcaseDevice, setUploadingShowcaseDevice] = useState<'one' | 'two' | null>(null);
 
   const fetchSettings = useCallback(async () => {
     try {
@@ -175,6 +229,7 @@ export default function ThemeCustomizationPage() {
       if (res.ok) {
         const data = await res.json();
         const loadedTheme: ThemeSettings = {
+          ...AUTH_SHOWCASE_DEFAULTS,
           themePreset: data.themePreset || '',
           siteAnimationsEnabled: data.siteAnimationsEnabled ?? true,
           authAnimationsEnabled: data.authAnimationsEnabled ?? true,
@@ -183,6 +238,31 @@ export default function ThemeCustomizationPage() {
           loadingGadget: LOADING_GADGETS.some(({ id }) => id === data.loadingGadget)
             ? data.loadingGadget
             : defaultTheme.loadingGadget,
+          authShowcaseAnimationsEnabled: data.authShowcaseAnimationsEnabled ?? true,
+          authShowcaseBrandTitle: typeof data.authShowcaseBrandTitle === 'string' ? data.authShowcaseBrandTitle : AUTH_SHOWCASE_DEFAULTS.authShowcaseBrandTitle,
+          authShowcaseBrandSubtitle: typeof data.authShowcaseBrandSubtitle === 'string' ? data.authShowcaseBrandSubtitle : AUTH_SHOWCASE_DEFAULTS.authShowcaseBrandSubtitle,
+          authShowcaseLoginEyebrow: typeof data.authShowcaseLoginEyebrow === 'string' ? data.authShowcaseLoginEyebrow : AUTH_SHOWCASE_DEFAULTS.authShowcaseLoginEyebrow,
+          authShowcaseLoginTitle: typeof data.authShowcaseLoginTitle === 'string' ? data.authShowcaseLoginTitle : AUTH_SHOWCASE_DEFAULTS.authShowcaseLoginTitle,
+          authShowcaseLoginDescription: typeof data.authShowcaseLoginDescription === 'string' ? data.authShowcaseLoginDescription : AUTH_SHOWCASE_DEFAULTS.authShowcaseLoginDescription,
+          authShowcaseRegisterEyebrow: typeof data.authShowcaseRegisterEyebrow === 'string' ? data.authShowcaseRegisterEyebrow : AUTH_SHOWCASE_DEFAULTS.authShowcaseRegisterEyebrow,
+          authShowcaseRegisterTitle: typeof data.authShowcaseRegisterTitle === 'string' ? data.authShowcaseRegisterTitle : AUTH_SHOWCASE_DEFAULTS.authShowcaseRegisterTitle,
+          authShowcaseRegisterDescription: typeof data.authShowcaseRegisterDescription === 'string' ? data.authShowcaseRegisterDescription : AUTH_SHOWCASE_DEFAULTS.authShowcaseRegisterDescription,
+          authShowcaseFeatureOne: typeof data.authShowcaseFeatureOne === 'string' ? data.authShowcaseFeatureOne : AUTH_SHOWCASE_DEFAULTS.authShowcaseFeatureOne,
+          authShowcaseFeatureTwo: typeof data.authShowcaseFeatureTwo === 'string' ? data.authShowcaseFeatureTwo : AUTH_SHOWCASE_DEFAULTS.authShowcaseFeatureTwo,
+          authShowcaseFeatureThree: typeof data.authShowcaseFeatureThree === 'string' ? data.authShowcaseFeatureThree : AUTH_SHOWCASE_DEFAULTS.authShowcaseFeatureThree,
+          authShowcaseFooter: typeof data.authShowcaseFooter === 'string' ? data.authShowcaseFooter : AUTH_SHOWCASE_DEFAULTS.authShowcaseFooter,
+          authShowcaseDeviceOne: isAuthShowcaseDevice(data.authShowcaseDeviceOne)
+            ? data.authShowcaseDeviceOne
+            : AUTH_SHOWCASE_DEFAULTS.authShowcaseDeviceOne,
+          authShowcaseDeviceTwo: isAuthShowcaseDevice(data.authShowcaseDeviceTwo)
+            ? data.authShowcaseDeviceTwo
+            : AUTH_SHOWCASE_DEFAULTS.authShowcaseDeviceTwo,
+          authShowcaseDeviceOneImage: isUploadedImagePath(data.authShowcaseDeviceOneImage)
+            ? data.authShowcaseDeviceOneImage
+            : '',
+          authShowcaseDeviceTwoImage: isUploadedImagePath(data.authShowcaseDeviceTwoImage)
+            ? data.authShowcaseDeviceTwoImage
+            : '',
           primaryColor: data.primaryColor || defaultTheme.primaryColor,
           secondaryColor: data.secondaryColor || defaultTheme.secondaryColor,
           accentColor: data.accentColor || defaultTheme.accentColor,
@@ -264,6 +344,55 @@ export default function ThemeCustomizationPage() {
     setTheme(prev => ({ ...prev, ...updates }));
   };
 
+  const updateShowcaseText = (key: AuthShowcaseTextKey, value: string) => {
+    setTheme((previous) => ({ ...previous, [key]: value }));
+  };
+
+  const uploadShowcaseDeviceImage = async (slot: 'one' | 'two', file: File) => {
+    setUploadingShowcaseDevice(slot);
+    setError('');
+    setSuccess('');
+
+    try {
+      if (!file.type.startsWith('image/')) {
+        throw new Error('Choose an image file.');
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        throw new Error('Image must be 5 MB or smaller.');
+      }
+
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('folder', 'auth-showcase');
+      const response = await fetch('/api/upload', { method: 'POST', body: formData });
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.error || 'Image upload failed.');
+      }
+      if (typeof result.url !== 'string' || !isUploadedImagePath(result.url)) {
+        throw new Error('The image upload returned an invalid file path.');
+      }
+
+      if (slot === 'one') {
+        updateTheme({
+          authShowcaseDeviceOne: 'custom',
+          authShowcaseDeviceOneImage: result.url,
+        });
+      } else {
+        updateTheme({
+          authShowcaseDeviceTwo: 'custom',
+          authShowcaseDeviceTwoImage: result.url,
+        });
+      }
+      setSuccess('Image uploaded. Save Theme to publish the showcase changes.');
+    } catch (uploadError) {
+      setError(uploadError instanceof Error ? uploadError.message : 'Image upload failed.');
+    } finally {
+      setUploadingShowcaseDevice(null);
+    }
+  };
+
   const saveTheme = async () => {
     setSaving(true);
     setError('');
@@ -315,6 +444,7 @@ export default function ThemeCustomizationPage() {
   const tabs = [
     { id: 'presets', label: '✨ Theme Presets' },
     { id: 'motion', label: '⚡ Motion & Loading' },
+    { id: 'auth-showcase', label: '🪄 Login/Register Showcase' },
     { id: 'colors', label: '🎨 Colors' },
     { id: 'layout', label: '📐 Layout' },
     { id: 'hero', label: '🖼️ Hero' },
@@ -914,6 +1044,161 @@ export default function ThemeCustomizationPage() {
                     </div>
                     <p className="mt-3 text-sm text-gray-600">Loading your store...</p>
                   </div>
+                </div>
+              )}
+
+              {activeTab === 'auth-showcase' && (
+                <div className="space-y-6">
+                  <div>
+                    <h2 className="text-2xl font-bold text-gray-900">🪄 Login & Registration Showcase</h2>
+                    <p className="mt-1 text-sm text-gray-600">
+                      Customize the animated panel shown beside the login and registration forms.
+                    </p>
+                  </div>
+
+                  <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-gray-200 p-4">
+                    <input
+                      type="checkbox"
+                      checked={theme.authShowcaseAnimationsEnabled}
+                      onChange={(event) => updateTheme({ authShowcaseAnimationsEnabled: event.target.checked })}
+                      className="mt-1 h-5 w-5 accent-indigo-600"
+                    />
+                    <span>
+                      <span className="block font-semibold text-gray-900">Keep showcase animations running</span>
+                      <span className="mt-1 block text-sm text-gray-600">
+                        Device cards, glow and orbit motion loop continuously until you switch this off.
+                      </span>
+                    </span>
+                  </label>
+
+                  {['Brand', 'Login text', 'Registration text', 'Highlights'].map((section) => (
+                    <section key={section} className="space-y-3 rounded-xl border border-gray-200 p-4">
+                      <h3 className="font-semibold text-gray-900">{section}</h3>
+                      <div className="grid gap-3 sm:grid-cols-2">
+                        {authShowcaseTextFields.filter((field) => field.section === section).map((field) => (
+                          <label key={field.key} className="grid gap-1.5 text-sm font-medium text-gray-700">
+                            {field.label}
+                            {field.multiline ? (
+                              <textarea
+                                value={theme[field.key]}
+                                maxLength={field.maxLength}
+                                rows={3}
+                                onChange={(event) => updateShowcaseText(field.key, event.target.value)}
+                                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 font-normal text-gray-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+                              />
+                            ) : (
+                              <input
+                                type="text"
+                                value={theme[field.key]}
+                                maxLength={field.maxLength}
+                                onChange={(event) => updateShowcaseText(field.key, event.target.value)}
+                                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 font-normal text-gray-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+                              />
+                            )}
+                          </label>
+                        ))}
+                      </div>
+                    </section>
+                  ))}
+
+                  <section className="space-y-4 rounded-xl border border-gray-200 p-4">
+                    <div>
+                      <h3 className="font-semibold text-gray-900">Showcase devices</h3>
+                      <p className="mt-1 text-sm text-gray-600">
+                        Choose a built-in tech icon or upload a device image. Uploaded images are automatically cropped to fit.
+                      </p>
+                    </div>
+                    {([
+                      {
+                        slot: 'one' as const,
+                        title: 'First device',
+                        deviceKey: 'authShowcaseDeviceOne' as const,
+                        imageKey: 'authShowcaseDeviceOneImage' as const,
+                      },
+                      {
+                        slot: 'two' as const,
+                        title: 'Second device',
+                        deviceKey: 'authShowcaseDeviceTwo' as const,
+                        imageKey: 'authShowcaseDeviceTwoImage' as const,
+                      },
+                    ]).map(({ slot, title, deviceKey, imageKey }) => (
+                      <div key={slot} className="grid gap-4 rounded-lg bg-gray-50 p-4 sm:grid-cols-[minmax(0,1fr)_9rem]">
+                        <div className="space-y-3">
+                          <label className="grid gap-1.5 text-sm font-medium text-gray-700">
+                            {title}
+                            <select
+                              value={theme[deviceKey]}
+                              onChange={(event) => {
+                                const nextDevice = event.target.value;
+                                if (isAuthShowcaseDevice(nextDevice)) {
+                                  updateTheme({ [deviceKey]: nextDevice });
+                                }
+                              }}
+                              className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900"
+                            >
+                              {LOADING_GADGETS.map(({ id, label, icon }) => (
+                                <option key={id} value={id}>{icon} {label}</option>
+                              ))}
+                              <option value="custom">Custom uploaded image</option>
+                            </select>
+                          </label>
+                          <label className="inline-flex cursor-pointer items-center rounded-lg border border-indigo-200 bg-white px-3 py-2 text-sm font-semibold text-indigo-700 hover:bg-indigo-50">
+                            {uploadingShowcaseDevice === slot ? 'Uploading image...' : 'Upload custom device image'}
+                            <input
+                              type="file"
+                              accept="image/png,image/jpeg,image/webp,image/gif"
+                              className="sr-only"
+                              disabled={uploadingShowcaseDevice !== null}
+                              onChange={(event) => {
+                                const file = event.target.files?.[0];
+                                event.target.value = '';
+                                if (file) void uploadShowcaseDeviceImage(slot, file);
+                              }}
+                            />
+                          </label>
+                          <p className="text-xs text-gray-500">PNG, JPG, WEBP or GIF · maximum 5 MB</p>
+                          {theme[imageKey] && (
+                            <button
+                              type="button"
+                              onClick={() => updateTheme({
+                                [deviceKey]: slot === 'one' ? 'laptop' : 'desktop',
+                                [imageKey]: '',
+                              })}
+                              className="text-sm font-medium text-red-600 hover:text-red-800"
+                            >
+                              Remove custom image
+                            </button>
+                          )}
+                        </div>
+                        <div className="auth-showcase-device-preview">
+                          {theme[imageKey]
+                            ? <Image src={theme[imageKey]} alt={`${title} preview`} width={144} height={96} unoptimized />
+                            : <span aria-hidden="true">
+                                {LOADING_GADGETS.find(({ id }) => id === theme[deviceKey])?.icon || '✨'}
+                              </span>}
+                        </div>
+                      </div>
+                    ))}
+                  </section>
+
+                  <section className="space-y-3">
+                    <div>
+                      <h3 className="font-semibold text-gray-900">Live preview</h3>
+                      <p className="mt-1 text-sm text-gray-600">Preview the login panel with your unsaved text, device and motion settings.</p>
+                    </div>
+                    <div className="overflow-hidden rounded-xl border border-gray-200">
+                      <AuthShowcase
+                        mode="login"
+                        settings={theme}
+                        animationsEnabled={
+                          theme.siteAnimationsEnabled &&
+                          theme.authAnimationsEnabled &&
+                          theme.authShowcaseAnimationsEnabled
+                        }
+                        preview
+                      />
+                    </div>
+                  </section>
                 </div>
               )}
 

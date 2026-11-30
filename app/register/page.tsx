@@ -4,6 +4,7 @@ import { ChangeEvent, FormEvent, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import TechLoading from '@/components/TechLoading';
+import AuthShowcase from '@/components/AuthShowcase';
 
 export default function Register() {
   const router = useRouter();
@@ -163,33 +164,40 @@ export default function Register() {
   };
 
   return (
-    <div className="auth-page min-h-screen flex items-center justify-center bg-gray-100">
-      <div className="auth-card bg-white p-8 rounded-lg shadow-md w-full max-w-md">
-        <div id="recaptcha-container" className="hidden" />
-        <h2 className="text-2xl font-bold mb-6 text-center text-red-600">Register</h2>
-        {error && <p className="text-red-600 mb-4 text-sm">{error}</p>}
+    <main className="auth-page">
+      <div className="auth-shell auth-shell--register">
+        <AuthShowcase mode="register" />
+        <section className="auth-card auth-card--register">
+          <div id="recaptcha-container" className="hidden" />
+          <div className="auth-card-heading">
+            <span className="auth-card-eyebrow">GET STARTED</span>
+            <h1>Create your account</h1>
+            <p>A few details and you&apos;ll be ready to go.</p>
+          </div>
+        {error && <div className="auth-alert auth-alert--error" role="alert">{error}</div>}
         {verificationMessage && !registrationComplete && (
-          <div className="bg-blue-50 border border-blue-300 text-blue-700 px-4 py-3 rounded mb-4 text-sm">
+          <div className="auth-alert auth-alert--info" role="status">
             {verificationMessage}
           </div>
         )}
         {successMessage && !registrationComplete && (
-          <div className="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded mb-4">
+          <div className="auth-alert auth-alert--success" role="status">
             <p className="font-semibold text-sm">{successMessage}</p>
           </div>
         )}
 
         {registrationComplete ? (
-          <div className="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded mb-4">
-            <p className="font-semibold text-sm">{successMessage}</p>
+          <div className="auth-registration-success">
+            <div className="auth-success-icon" aria-hidden="true">✓</div>
+            <p className="auth-success-title">{successMessage}</p>
             {inviteeDiscountReceived && inviteeCouponCode && (
-              <div className="mt-4 p-3 bg-yellow-50 border border-yellow-300 rounded">
-                <p className="font-semibold text-yellow-800 mb-2 text-sm">🎉 Welcome Bonus - Invitee Discount!</p>
-                <p className="text-xs text-yellow-700 mb-2">You received a discount coupon from your friend&apos;s referral!</p>
-                <p className="text-xs font-bold text-yellow-900">Discount: ₹{inviteeCouponAmount}</p>
-                <div className="mt-2 flex items-center gap-2">
-                  <p className="text-xs font-semibold text-yellow-800">Coupon Code:</p>
-                  <code className="bg-white px-2 py-1 rounded border font-mono text-xs font-bold text-blue-600">
+              <div className="auth-coupon">
+                <p className="auth-coupon-title">🎉 Welcome bonus</p>
+                <p>You received a discount coupon from your friend&apos;s referral.</p>
+                <p className="auth-coupon-amount">Discount: ₹{inviteeCouponAmount}</p>
+                <div className="auth-coupon-code">
+                  <span>Coupon code</span>
+                  <code>
                     {inviteeCouponCode}
                   </code>
                   <button
@@ -198,16 +206,17 @@ export default function Register() {
                       navigator.clipboard.writeText(inviteeCouponCode);
                       alert('Coupon code copied!');
                     }}
-                    className="bg-yellow-600 text-white px-2 py-1 rounded hover:bg-yellow-700 text-xs"
+                    className="auth-secondary-button"
                   >
                     Copy
                   </button>
                 </div>
-                <p className="text-xs text-yellow-700 mt-2">Use this coupon when placing your first order!</p>
+                <p>Use this coupon when placing your first order.</p>
               </div>
             )}
-            <div className="mt-3 flex items-center gap-2">
-              <code className="bg-white px-2 py-1 rounded border font-mono text-lg font-bold text-blue-600">
+            <div className="auth-referral-code">
+              <span>Your referral code</span>
+              <code>
                 {userReferralCode}
               </code>
               <button
@@ -216,74 +225,84 @@ export default function Register() {
                   navigator.clipboard.writeText(userReferralCode);
                   alert('Referral code copied!');
                 }}
-                className="bg-blue-600 text-white px-3 py-1 rounded hover:bg-blue-700 text-sm"
+                className="auth-secondary-button"
               >
                 Copy
               </button>
             </div>
-            <p className="text-sm mt-2">Share this code with friends to earn rewards when they shop!</p>
+            <p className="auth-success-note">Share this code with friends to earn rewards when they shop.</p>
             <button
               type="button"
               onClick={() => router.push('/login')}
-              className="mt-3 w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700 text-sm"
+              className="auth-submit"
             >
-              Continue to Login
+              <span>Continue to login</span><span aria-hidden="true">→</span>
             </button>
           </div>
         ) : (
           <>
-            <form onSubmit={handleSendEmailOtp}>
-              <div className="mb-4">
-                <label className="block text-gray-900 font-semibold text-sm">Name *</label>
+            <form onSubmit={handleSendEmailOtp} className="auth-form">
+              <div className="auth-field">
+                <label htmlFor="register-name">Name <span aria-hidden="true">*</span></label>
                 <input
+                  id="register-name"
                   type="text"
                   name="name"
                   value={form.name}
                   onChange={handleChange}
-                  className="w-full px-3 py-2 border rounded text-gray-900 placeholder-gray-500 text-sm"
+                  className="auth-input"
                   required
+                  autoComplete="name"
+                  placeholder="Your full name"
                 />
               </div>
-              <div className="mb-4">
-                <label className="block text-gray-900 font-semibold text-sm">Email *</label>
+              <div className="auth-field">
+                <label htmlFor="register-email">Email <span aria-hidden="true">*</span></label>
                 <input
+                  id="register-email"
                   type="email"
                   name="email"
                   value={form.email}
                   onChange={handleChange}
-                  className="w-full px-3 py-2 border rounded text-gray-900 placeholder-gray-500 text-sm"
+                  className="auth-input"
                   required
+                  autoComplete="email"
+                  placeholder="you@example.com"
                 />
               </div>
-              <div className="mb-4">
-                <label className="block text-gray-900 font-semibold text-sm">Mobile (required)</label>
+              <div className="auth-field">
+                <label htmlFor="register-mobile">Mobile <span className="auth-label-note">(required)</span></label>
                 <input
+                  id="register-mobile"
                   type="text"
                   name="mobile"
                   value={form.mobile}
                   onChange={handleChange}
-                  className="w-full px-3 py-2 border rounded text-gray-900 placeholder-gray-500 text-sm"
+                  className="auth-input"
                   placeholder="10-digit mobile number"
                   required
+                  autoComplete="tel"
                 />
               </div>
-              <div className="mb-4">
-                <label className="block text-gray-900 font-semibold text-sm">Password *</label>
-                <div className="relative">
+              <div className="auth-field">
+                <label htmlFor="register-password">Password <span aria-hidden="true">*</span></label>
+                <div className="auth-password-field">
                   <input
+                    id="register-password"
                     type={showPassword ? 'text' : 'password'}
                     name="password"
                     value={form.password}
                     onChange={handleChange}
-                    className="w-full px-3 py-2 border rounded bg-white text-gray-900 placeholder-gray-500 text-sm"
+                    className="auth-input"
                     required
                     aria-label="Password"
                     placeholder="Choose a strong password"
+                    autoComplete="new-password"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((s) => !s)}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 text-xs text-gray-700 px-2 py-1"
+                    className="auth-password-toggle"
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
                     title={showPassword ? 'Hide password' : 'Show password'}
                   >
@@ -291,47 +310,52 @@ export default function Register() {
                   </button>
                 </div>
               </div>
-              <div className="mb-4">
-                <label className="block text-gray-900 font-semibold text-sm">Password Hint *</label>
+              <div className="auth-field">
+                <label htmlFor="register-password-hint">Password hint <span aria-hidden="true">*</span></label>
                 <input
+                  id="register-password-hint"
                   type="text"
                   name="passwordHint"
                   value={form.passwordHint}
                   onChange={handleChange}
-                  className="w-full px-3 py-2 border rounded text-gray-900 placeholder-gray-500 text-sm"
+                  className="auth-input"
                   required
+                  placeholder="A hint to help you remember"
                 />
               </div>
-              <div className="mb-4">
-                <label className="block text-gray-900 font-semibold text-sm">Invitation Code (Optional)</label>
+              <div className="auth-field">
+                <label htmlFor="register-invitation">Invitation code <span className="auth-label-note">(optional)</span></label>
                 <input
+                  id="register-invitation"
                   type="text"
                   name="invitationCode"
                   value={form.invitationCode}
                   onChange={handleChange}
-                  className="w-full px-3 py-2 border rounded text-gray-900 placeholder-gray-500 text-sm"
+                  className="auth-input"
                   placeholder="Enter friend's referral code"
                 />
-                <p className="text-xs text-gray-700 mt-1">Get discount on your first order by using a referral code</p>
+                <p className="auth-field-hint">Use a referral code to get a discount on your first order.</p>
               </div>
               <button
                 type="submit"
                 disabled={isSendingOtp}
-                className="w-full bg-red-600 text-white font-bold py-3 rounded hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 transition duration-200 text-sm disabled:opacity-50"
+                className="auth-submit"
               >
-                {isSendingOtp ? 'Sending OTP...' : 'Send OTP to Email'}
+                <span>{isSendingOtp ? 'Sending OTP...' : 'Send verification code'}</span>
+                <span aria-hidden="true">→</span>
               </button>
             </form>
 
             {verificationMessage && !emailVerified && (
-              <form onSubmit={handleVerifyEmailOtp} className="mt-4">
-                <div className="mb-4">
-                  <label className="block text-gray-900 font-semibold text-sm">Enter Email OTP</label>
+              <form onSubmit={handleVerifyEmailOtp} className="auth-form auth-form--otp">
+                <div className="auth-field">
+                  <label htmlFor="register-email-otp">Email verification code</label>
                   <input
+                    id="register-email-otp"
                     type="text"
                     value={emailOtp}
                     onChange={(e) => setEmailOtp(e.target.value)}
-                    className="w-full px-3 py-2 border rounded text-gray-900 placeholder-gray-500 text-sm"
+                    className="auth-input"
                     placeholder="6-digit OTP"
                     maxLength={6}
                     required
@@ -340,37 +364,41 @@ export default function Register() {
                 <button
                   type="submit"
                   disabled={isVerifyingOtp}
-                  className="w-full bg-blue-600 text-white font-bold py-3 rounded hover:bg-blue-700 disabled:opacity-50 text-sm"
+                  className="auth-submit"
                 >
-                  {isVerifyingOtp ? 'Verifying...' : 'Verify OTP'}
+                  <span>{isVerifyingOtp ? 'Verifying...' : 'Verify email'}</span>
+                  <span aria-hidden="true">→</span>
                 </button>
               </form>
             )}
 
             {emailVerified && (
-              <div className="mt-4">
-                <div className="bg-green-50 border border-green-300 text-green-700 px-4 py-3 rounded mb-4 text-sm">
+              <div className="auth-verified-section">
+                <div className="auth-alert auth-alert--success" role="status">
                   Email verified successfully. Complete registration to create your account.
                 </div>
                 <button
                   type="button"
                   onClick={handleCompleteRegistration}
                   disabled={isRegistering}
-                  className="w-full bg-green-600 text-white font-bold py-3 rounded hover:bg-green-700 disabled:opacity-50 text-sm"
+                  className="auth-submit"
                 >
-                  {isRegistering ? 'Registering...' : 'Complete Registration'}
+                  <span>{isRegistering ? 'Registering...' : 'Complete registration'}</span>
+                  <span aria-hidden="true">→</span>
                 </button>
               </div>
             )}
 
-            <div className="mt-4 text-center">
-              <Link href="/login" className="text-blue-600 hover:text-blue-800 text-sm">Already have an account? Login</Link>
-            </div>
+            <p className="auth-card-links auth-card-links--register">
+              Already have an account?{' '}
+              <Link href="/login" className="auth-text-link auth-text-link--strong">Sign in</Link>
+            </p>
           </>
         )}
+        </section>
       </div>
       {isLoading && <TechLoading compact message="Completing your request..." />}
-    </div>
+    </main>
   );
 }
 
